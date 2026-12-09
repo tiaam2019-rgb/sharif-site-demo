@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>پنل مدیریت | کانون بازنشستگان شریف</title>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0a2a66;--navy2:#061a44;--gold:#c9a24a;--gold2:#e8cf8a;--bg:#f4f6fb;--ink:#1b2233;--muted:#64708a}
+*{box-sizing:border-box;margin:0}
+body{font-family:Vazirmatn,Tahoma,sans-serif;background:var(--bg);color:var(--ink);line-height:1.9}
+a{color:inherit;text-decoration:none}
+header{background:var(--navy2);color:#fff;border-bottom:2px solid var(--gold);padding:10px 20px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+header b{color:var(--gold2)}
+.btn{border:0;cursor:pointer;font:inherit;font-weight:600;padding:6px 16px;border-radius:8px;background:linear-gradient(135deg,var(--gold),var(--gold2));color:var(--navy2)}
+.btn.out{background:transparent;border:1px solid var(--gold);color:var(--gold2)}
+.btn.sm{padding:2px 10px;font-size:.82rem}
+.btn.red{background:#fde4e4;color:#a02020}
+.btn.grey{background:#e7ecf6;color:var(--navy)}
+.layout{max-width:1250px;margin:24px auto;padding:0 16px;display:grid;grid-template-columns:220px 1fr;gap:20px}
+aside{background:#fff;border-radius:14px;padding:16px;box-shadow:0 6px 18px rgba(10,42,102,.1);height:fit-content}
+aside button.tab{display:block;width:100%;text-align:right;background:none;border:0;font:inherit;padding:10px 12px;border-radius:8px;cursor:pointer;color:var(--ink)}
+aside button.tab:hover{background:#eef2fb}
+aside button.tab.on{background:var(--navy);color:#fff}
+main{background:#fff;border-radius:14px;padding:24px;box-shadow:0 6px 18px rgba(10,42,102,.1);min-height:460px;overflow-x:auto}
+h2{color:var(--navy);margin-bottom:14px;border-bottom:2px solid var(--gold);display:inline-block;padding-bottom:2px}
+h3{color:var(--navy);margin:18px 0 6px;font-size:1rem}
+.panel{display:none}.panel.on{display:block}
+table{width:100%;border-collapse:collapse;font-size:.9rem;margin-top:8px}
+th,td{padding:8px 10px;border-bottom:1px solid #e6ebf5;text-align:right;vertical-align:middle}
+th{background:#f0f4fc;color:var(--navy)}
+.form{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:4px 14px;margin-top:10px}
+.form label{display:block;font-size:.82rem;color:var(--muted);margin-top:6px}
+.form input,.form select,.form textarea,.bar input,.bar select{width:100%;padding:8px 10px;border:1px solid #ccd5e6;border-radius:8px;font:inherit}
+.form .wide{grid-column:1/-1}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.bar input{max-width:280px}
+.msg{font-size:.88rem;margin:8px 0;min-height:1.3em}
+.badge{padding:2px 10px;border-radius:20px;font-size:.8rem}
+.ok{background:#e0f4e6;color:#1d6b35}.wait{background:#fff3d6;color:#8a6410}.rej{background:#fde4e4;color:#a02020}
+.box{background:#f7f9fd;border:1px solid #dfe6f4;border-radius:12px;padding:14px 16px;margin-top:12px}
+.pw{font-family:Consolas,monospace;font-size:1.15rem;background:#fff8e1;border:1px dashed var(--gold);padding:4px 12px;border-radius:8px;direction:ltr;display:inline-block;user-select:all}
+.muted{color:var(--muted)}
+@media(max-width:800px){.layout{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div><b>کانون بازنشستگان دانشگاه صنعتی شریف</b> — پنل مدیریت</div>
+  <div><a href="profile.html" class="btn out">پروفایل من</a> <a href="index.html" class="btn out">صفحه اصلی</a> <button class="btn" onclick="logout()">خروج</button></div>
+</header>
+
+<div class="layout">
+  <aside>
+    <button class="tab on" data-t="mem">👥 اعضا</button>
+    <button class="tab" data-t="fin">💼 اطلاعات مالی عضو</button>
+    <button class="tab" data-t="loan">🏦 درخواست‌های وام</button>
+    <button class="tab" data-t="post">📰 اخبار و اطلاعیه‌ها</button>
+    <button class="tab" data-t="cfg">⚙️ عناوین (کسور / بیمه)</button>
+  </aside>
+
+  <main>
+    <!-- اعضا -->
+    <section class="panel on" id="mem"><h2>مدیریت اعضا</h2>
+      <div class="bar"><input id="q" placeholder="جستجو: نام، کد ملی یا شماره عضویت" oninput="debounceSearch()">
+        <button class="btn" onclick="newMember()">+ عضو جدید</button></div>
+      <table><thead><tr><th>شماره عضویت</th><th>نام</th><th>کد ملی</th><th>موبایل</th><th>نام کاربری</th><th>وضعیت</th><th></th></tr></thead><tbody id="memBody"></tbody></table>
+
+      <div class="box" id="memForm" style="display:none">
+        <h3 id="memTitle">عضو جدید</h3>
+        <div class="form">
+          <div><label>شماره عضویت *</label><input id="f_membership_no"></div>
+          <div><label>کد ملی *</label><input id="f_national_code" maxlength="10" inputmode="numeric"></div>
+          <div><label>نام *</label><input id="f_first_name"></div>
+          <div><label>نام خانوادگی *</label><input id="f_last_name"></div>
+          <div><label>نام پدر</label><input id="f_father_name"></div>
+          <div><label>موبایل *</label><input id="f_mobile" inputmode="numeric" placeholder="09121234567"></div>
+          <div><label>واحد / دانشکده قبلی</label><input id="f_department"></div>
+          <div><label>تاریخ بازنشستگی (شمسی)</label><input id="f_retirement_date" placeholder="1395/06/31"></div>
+          <div id="uBox"><label>نام کاربری (خالی = شماره عضویت)</label><input id="f_username" dir="ltr"></div>
+          <div id="aBox" style="display:none"><label>وضعیت عضویت</label><select id="f_is_active"><option value="1">فعال</option><option value="0">غیرفعال</option></select></div>
+        </div>
+        <div class="bar"><button class="btn" onclick="saveMember()">ذخیره</button><button class="btn grey" onclick="$('memForm').style.display='none'">انصراف</button></div>
+        <div class="msg" id="memMsg"></div>
+      </div>
+      <div class="box" id="pwBox" style="display:none"></div>
+    </section>
+
+    <!-- مالی -->
+    <section class="panel" id="fin"><h2>اطلاعات مالی عضو</h2>
+      <p id="finWho" class="muted">ابتدا از تب «اعضا» روی «اطلاعات مالی» عضو موردنظر بزنید.</p>
+      <div id="finBody" style="display:none">
+        <h3>فیش حقوق <span class="muted" style="font-weight:400">(اگر برای همان ماه موجود باشد، به‌روزرسانی می‌شود)</span></h3>
+        <div class="form">
+          <div><label>سال</label><input id="p_year" value="1405" inputmode="numeric"></div>
+          <div><label>ماه (۱ تا ۱۲)</label><input id="p_month" inputmode="numeric"></div>
+          <div><label>حقوق پایه (ریال)</label><input id="p_base" inputmode="numeric"></div>
+          <div><label>مزایا (ریال)</label><input id="p_allw" inputmode="numeric"></div>
+          <div><label>کسورات (ریال)</label><input id="p_ded" inputmode="numeric"></div>
+        </div><div class="bar"><button class="btn" onclick="addPayslip()">ثبت فیش</button></div>
+        <table><thead><tr><th>دوره</th><th>حقوق پایه</th><th>مزایا</th><th>کسورات</th><th>خالص</th><th></th></tr></thead><tbody id="payBody"></tbody></table>
+
+        <h3>حکم حقوق</h3>
+        <div class="form">
+          <div><label>شماره حکم</label><input id="o_no"></div>
+          <div><label>تاریخ صدور (شمسی)</label><input id="o_issue" placeholder="1405/01/20"></div>
+          <div><label>اجرا از (شمسی)</label><input id="o_eff" placeholder="1405/01/01"></div>
+          <div><label>حقوق پایه (ریال)</label><input id="o_base" inputmode="numeric"></div>
+        </div><div class="bar"><button class="btn" onclick="addOrder()">ثبت حکم</button></div>
+        <table><thead><tr><th>شماره</th><th>صدور</th><th>اجرا از</th><th>حقوق پایه</th><th></th></tr></thead><tbody id="ordBody"></tbody></table>
+
+        <h3>کسر از حقوق</h3>
+        <div class="form">
+          <div><label>نوع کسر</label><select id="d_type"></select></div>
+          <div><label>سال</label><input id="d_year" value="1405" inputmode="numeric"></div>
+          <div><label>ماه</label><input id="d_month" inputmode="numeric"></div>
+          <div><label>مبلغ (ریال)</label><input id="d_amount" inputmode="numeric"></div>
+        </div><div class="bar"><button class="btn" onclick="addDeduction()">ثبت کسر</button></div>
+        <table><thead><tr><th>دوره</th><th>عنوان</th><th>مبلغ</th><th></th></tr></thead><tbody id="dedBody"></tbody></table>
+
+        <h3>بیمه</h3>
+        <div class="form">
+          <div><label>نوع بیمه</label><select id="i_plan"></select></div>
+          <div><label>شماره بیمه‌نامه</label><input id="i_no"></div>
+          <div><label>شروع (شمسی)</label><input id="i_start" placeholder="1405/01/01"></div>
+          <div><label>پایان (شمسی)</label><input id="i_end" placeholder="1406/01/01"></div>
+        </div><div class="bar"><button class="btn" onclick="addInsurance()">ثبت بیمه</button></div>
+        <table><thead><tr><th>بیمه</th><th>شماره</th><th>شروع</th><th>پایان</th><th></th></tr></thead><tbody id="insBody"></tbody></table>
+        <div class="msg" id="finMsg"></div>
+      </div>
+    </section>
+
+    <!-- وام -->
+    <section class="panel" id="loan"><h2>درخواست‌های وام</h2>
+      <div class="bar"><select id="loanFilter" onchange="loadLoans()" style="max-width:200px">
+        <option value="0">در انتظار بررسی</option><option value="1">تأیید‌شده</option><option value="2">ردشده</option><option value="3">پرداخت‌شده</option><option value="">همه</option></select></div>
+      <table><thead><tr><th>عضو</th><th>نوع</th><th>مبلغ</th><th>اقساط</th><th>تاریخ</th><th>وضعیت</th><th>توضیح</th><th></th></tr></thead><tbody id="loanBody"></tbody></table>
+      <div class="msg" id="loanMsg"></div>
+    </section>
+
+    <!-- محتوا -->
+    <section class="panel" id="post"><h2>اخبار، اطلاعیه، مقاله و نشر کتاب</h2>
+      <div class="form">
+        <div><label>دسته</label><select id="n_cat"></select></div>
+        <div class="wide"><label>عنوان</label><input id="n_title"></div>
+        <div class="wide"><label>خلاصه (اختیاری)</label><input id="n_sum"></div>
+        <div class="wide"><label>متن</label><textarea id="n_body" rows="6"></textarea></div>
+      </div><div class="bar"><button class="btn" onclick="addPost()">انتشار</button></div>
+      <div class="msg" id="postMsg"></div>
+      <h3>مطالب منتشرشده</h3>
+      <table><thead><tr><th>عنوان</th><th>تاریخ</th><th></th></tr></thead><tbody id="postBody"></tbody></table>
+    </section>
+
+    <!-- تنظیمات -->
+    <section class="panel" id="cfg"><h2>عناوین کسورات و بیمه</h2>
+      <div class="form">
+        <div><label>نوع کسر جدید</label><input id="c_ded"></div>
+        <div><label>&nbsp;</label><button class="btn" onclick="addLookup('deduction_type','c_ded')">افزودن</button></div>
+        <div><label>نوع بیمه جدید</label><input id="c_ins"></div>
+        <div><label>&nbsp;</label><button class="btn" onclick="addLookup('insurance_plan','c_ins')">افزودن</button></div>
+      </div>
+      <div class="msg" id="cfgMsg"></div>
+      <div id="roleBox" class="box" style="display:none"><b>نقش کاربران (فقط مدیر کل):</b>
+        <p class="muted">در تب «اعضا» برای هر عضو دکمه‌ی «نقش» وجود دارد: ۱ عضو، ۲ کارمند کانون (دسترسی به پنل)، ۳ مدیر کل.</p></div>
+    </section>
+  </main>
+</div>
+
+<script>
+const MONTHS=['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
+const faD=s=>String(s??'').replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
+const fa=n=>Number(n).toLocaleString('fa-IR');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const period=(y,m)=>MONTHS[m-1]+' '+faD(y);
+let LK={},CUR=null,MEMBERS={},EDIT=null,IS_ADMIN=false;
+
+async function api(url,body){
+  const r=await fetch(url,{method:body?'POST':'GET',credentials:'same-origin',
+    headers:{'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});
+  if(r.status===401){location.href='index.html';throw new Error('unauth')}
+  let d={};try{d=await r.json()}catch(e){}
+  if(r.status===403){document.body.innerHTML='<p style="padding:40px;text-align:center">شما به پنل مدیریت دسترسی ندارید. <a href="profile.html" style="color:#0a2a66">بازگشت به پروفایل</a></p>';throw new Error('forbidden')}
+  if(!r.ok)throw new Error(typeof d.detail==='string'?d.detail:'ورودی نامعتبر است.');
+  return d;
+}
+function setMsg(id,t,ok){const e=$(id);e.textContent=t;e.style.color=ok?'#1d6b35':'#a02020'}
+async function act(msgId,fn,okText){try{await fn();if(msgId)setMsg(msgId,okText||'انجام شد.',true)}catch(e){if(msgId)setMsg(msgId,e.message,false)}}
+function rows(id,list,cols){$(id).innerHTML=list.length?list.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')
+  :'<tr><td colspan="'+cols+'" class="muted" style="text-align:center">موردی ثبت نشده است.</td></tr>'}
+
+document.querySelectorAll('aside .tab').forEach(b=>b.onclick=()=>show(b.dataset.t));
+function show(t){document.querySelectorAll('aside .tab').forEach(x=>x.classList.toggle('on',x.dataset.t===t));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',p.id===t));
+  if(t==='loan')loadLoans();if(t==='post')loadPosts();}
+async function logout(){try{await api('/api/auth/logout',{})}catch(e){}location.href='index.html'}
+
+/* ---- اعضا ---- */
+let tm;function debounceSearch(){clearTimeout(tm);tm=setTimeout(loadMembers,300)}
+const ROLE={1:'عضو',2:'کارمند',3:'مدیر کل'};
+async function loadMembers(){
+  const list=await api('/api/admin/members?q='+encodeURIComponent($('q').value));
+  MEMBERS={};list.forEach(m=>MEMBERS[m.id]=m);
+  rows('memBody',list.map(m=>[faD(esc(m.membership_no)),esc(m.first_name+' '+m.last_name),faD(m.national_code),faD(m.mobile),
+    esc(m.username||'—')+(m.role_id>1?' <span class="badge wait">'+ROLE[m.role_id]+'</span>':''),
+    m.is_active?'<span class="badge ok">فعال</span>':'<span class="badge rej">غیرفعال</span>',
+    '<button class="btn sm grey" onclick="editMember('+m.id+')">ویرایش</button> <button class="btn sm" onclick="openFin('+m.id+')">اطلاعات مالی</button> '
+    +'<button class="btn sm grey" onclick="resetPw('+m.id+')">رمز موقت</button>'+(IS_ADMIN&&m.username?' <button class="btn sm grey" onclick="setRole('+m.id+')">نقش</button>':'')]),7);
+}
+const FIELDS=['membership_no','national_code','first_name','last_name','father_name','mobile','department','retirement_date'];
+function newMember(){EDIT=null;$('memTitle').textContent='عضو جدید';FIELDS.concat('username').forEach(f=>$('f_'+f).value='');
+  $('uBox').style.display='';$('aBox').style.display='none';$('memMsg').textContent='';$('memForm').style.display='';$('pwBox').style.display='none'}
+function editMember(id){const m=MEMBERS[id];EDIT=id;$('memTitle').textContent='ویرایش: '+m.first_name+' '+m.last_name;
+  FIELDS.forEach(f=>$('f_'+f).value=m[f]||'');$('f_is_active').value=m.is_active?'1':'0';
+  $('uBox').style.display='none';$('aBox').style.display='';$('memMsg').textContent='';$('memForm').style.display='';$('memForm').scrollIntoView({behavior:'smooth'})}
+function showPw(r,title){const b=$('pwBox');b.style.display='';
+  b.innerHTML='<b>'+title+'</b><br>نام کاربری: <span class="pw">'+esc(r.username)+'</span> &nbsp; رمز موقت: <span class="pw">'+esc(r.temp_password)
+  +'</span><p class="muted">این رمز فقط همین یک بار نمایش داده می‌شود. آن را به عضو بدهید؛ عضو باید بعد از ورود رمز را تغییر دهد.</p>';b.scrollIntoView({behavior:'smooth'})}
+async function saveMember(){
+  const body={};FIELDS.forEach(f=>body[f]=$('f_'+f).value);
+  try{
+    if(EDIT){body.id=EDIT;body.is_active=$('f_is_active').value==='1';await api('/api/admin/members/update',body);setMsg('memMsg','ذخیره شد.',true)}
+    else{body.username=$('f_username').value;const r=await api('/api/admin/members',body);$('memForm').style.display='none';showPw(r,'عضو ثبت شد.')}
+    loadMembers();
+  }catch(e){setMsg('memMsg',e.message,false)}
+}
+async function resetPw(id){if(!confirm('رمز جدید موقت ساخته شود؟ رمز قبلی از کار می‌افتد.'))return;
+  try{showPw(await api('/api/admin/members/reset-password',{id}),'رمز موقت جدید:')}catch(e){alert(e.message)}}
+async function setRole(id){const v=prompt('نقش را وارد کنید:\n1 = عضو عادی\n2 = کارمند کانون (دسترسی به پنل)\n3 = مدیر کل');if(!v)return;
+  try{await api('/api/admin/members/role',{id,role_id:v});loadMembers()}catch(e){alert(e.message)}}
+
+/* ---- مالی ---- */
+async function openFin(id){CUR=id;const m=MEMBERS[id];show('fin');
+  $('finWho').innerHTML='عضو انتخاب‌شده: <b>'+esc(m.first_name+' '+m.last_name)+'</b> — شماره عضویت '+faD(esc(m.membership_no));
+  $('finBody').style.display='';$('finMsg').textContent='';await loadFin()}
+async function loadFin(){
+  const d=await api('/api/admin/member-data?id='+CUR);
+  const del=(k,id)=>'<button class="btn sm red" onclick="delRec(\''+k+'\','+id+')">حذف</button>';
+  rows('payBody',d.payslips.map(p=>[period(p.year,p.month),fa(p.base_salary),fa(p.allowances),fa(p.total_deduct),'<b>'+fa(p.base_salary+p.allowances-p.total_deduct)+'</b>',del('payslip',p.id)]),6);
+  rows('ordBody',d.orders.map(o=>[faD(esc(o.order_no)),faD(o.issue_date),faD(o.effective_from),fa(o.base_salary),del('order',o.id)]),5);
+  rows('dedBody',d.deductions.map(x=>[period(x.year,x.month),esc(x.title),fa(x.amount),del('deduction',x.id)]),4);
+  rows('insBody',d.insurances.map(i=>[esc(i.plan),esc(i.policy_no||'—'),faD(i.start_date),faD(i.end_date||'—'),del('insurance',i.id)]),5);
+}
+async function delRec(kind,id){if(!confirm('این مورد حذف شود؟'))return;await act('finMsg',async()=>{await api('/api/admin/delete',{kind,id});await loadFin()},'حذف شد.')}
+const v=id=>$(id).value;
+const addPayslip=()=>act('finMsg',async()=>{await api('/api/admin/payslips',{member_id:CUR,year:v('p_year'),month:v('p_month'),base_salary:v('p_base'),allowances:v('p_allw'),total_deduct:v('p_ded')});await loadFin()},'فیش ثبت شد.');
+const addOrder=()=>act('finMsg',async()=>{await api('/api/admin/salary-orders',{member_id:CUR,order_no:v('o_no'),issue_date:v('o_issue'),effective_from:v('o_eff'),base_salary:v('o_base')});await loadFin()},'حکم ثبت شد.');
+const addDeduction=()=>act('finMsg',async()=>{await api('/api/admin/deductions',{member_id:CUR,type_id:v('d_type'),year:v('d_year'),month:v('d_month'),amount:v('d_amount')});await loadFin()},'کسر ثبت شد.');
+const addInsurance=()=>act('finMsg',async()=>{await api('/api/admin/insurances',{member_id:CUR,plan_id:v('i_plan'),policy_no:v('i_no'),start_date:v('i_start'),end_date:v('i_end')});await loadFin()},'بیمه ثبت شد.');
+
+/* ---- وام ---- */
+const STATUS={0:['در انتظار','wait'],1:['تأیید‌شده','ok'],2:['ردشده','rej'],3:['پرداخت‌شده','ok']};
+async function loadLoans(){
+  const list=await api('/api/admin/loans?status='+$('loanFilter').value);
+  rows('loanBody',list.map(l=>[esc(l.member)+' <small class="muted">('+faD(esc(l.membership_no))+')</small>',esc(l.type),fa(l.amount),faD(l.installments),faD(l.requested_at),
+    '<span class="badge '+STATUS[l.status][1]+'">'+STATUS[l.status][0]+'</span>',esc(l.note||'—'),
+    (l.status===0?'<button class="btn sm" onclick="decide('+l.id+',1)">تأیید</button> <button class="btn sm red" onclick="decide('+l.id+',2)">رد</button>'
+     :l.status===1?'<button class="btn sm grey" onclick="decide('+l.id+',3)">پرداخت شد</button>':'')]),8);
+}
+async function decide(id,status){const note=status===2?prompt('دلیل رد (اختیاری):')||'':'';
+  await act('loanMsg',async()=>{await api('/api/admin/loans/decide',{id,status,note});await loadLoans()},'ثبت شد.')}
+
+/* ---- محتوا ---- */
+const addPost=()=>act('postMsg',async()=>{await api('/api/admin/posts',{category_id:v('n_cat'),title:v('n_title'),summary:v('n_sum'),body:v('n_body')});
+  ['n_title','n_sum','n_body'].forEach(i=>$(i).value='');await loadPosts()},'منتشر شد.');
+async function loadPosts(){const l=await fetch('/api/posts').then(r=>r.json());
+  rows('postBody',l.map(p=>[esc(p.title),faD(p.published_at),'<button class="btn sm red" onclick="delPost('+p.id+')">حذف</button>']),3)}
+async function delPost(id){if(!confirm('حذف شود؟'))return;await act('postMsg',async()=>{await api('/api/admin/delete',{kind:'post',id});await loadPosts()},'حذف شد.')}
+
+/* ---- عناوین ---- */
+const addLookup=(kind,inp)=>act('cfgMsg',async()=>{await api('/api/admin/lookups',{kind,title:v(inp)});$(inp).value='';await loadLookups()},'اضافه شد.');
+async function loadLookups(){LK=await api('/api/admin/lookups');IS_ADMIN=LK.is_admin;
+  const opt=a=>a.map(x=>'<option value="'+x.id+'">'+esc(x.title)+'</option>').join('');
+  $('d_type').innerHTML=opt(LK.deduction_types);$('i_plan').innerHTML=opt(LK.insurance_plans);$('n_cat').innerHTML=opt(LK.categories);
+  $('roleBox').style.display=IS_ADMIN?'':'none'}
+
+(async()=>{await loadLookups();await loadMembers()})().catch(()=>{});
+</script>
+</body>
+</html>
