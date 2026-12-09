@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>پروفایل عضو | کانون بازنشستگان شریف</title>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0a2a66;--navy2:#061a44;--gold:#c9a24a;--gold2:#e8cf8a;--bg:#f4f6fb;--ink:#1b2233;--muted:#64708a}
+*{box-sizing:border-box;margin:0}
+body{font-family:Vazirmatn,Tahoma,sans-serif;background:var(--bg);color:var(--ink);line-height:1.9}
+a{color:inherit;text-decoration:none}
+header{background:var(--navy2);color:#fff;border-bottom:2px solid var(--gold);padding:10px 20px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+header b{color:var(--gold2)}
+.btn{border:0;cursor:pointer;font:inherit;font-weight:600;padding:7px 18px;border-radius:8px;background:linear-gradient(135deg,var(--gold),var(--gold2));color:var(--navy2)}
+.btn.out{background:transparent;border:1px solid var(--gold);color:var(--gold2)}
+.layout{max-width:1200px;margin:24px auto;padding:0 16px;display:grid;grid-template-columns:240px 1fr;gap:20px}
+aside{background:#fff;border-radius:14px;padding:18px;box-shadow:0 6px 18px rgba(10,42,102,.1);height:fit-content}
+.who{text-align:center;padding-bottom:14px;border-bottom:1px solid #e3e8f3;margin-bottom:10px}
+.av{width:68px;height:68px;border-radius:50%;background:linear-gradient(135deg,var(--navy),var(--navy2));color:var(--gold2);display:grid;place-items:center;font-size:1.6rem;font-weight:800;margin:0 auto 6px;border:3px solid var(--gold)}
+.who small{color:var(--muted)}
+aside button.tab{display:block;width:100%;text-align:right;background:none;border:0;font:inherit;padding:10px 12px;border-radius:8px;cursor:pointer;color:var(--ink)}
+aside button.tab:hover{background:#eef2fb}
+aside button.tab.on{background:var(--navy);color:#fff}
+main{background:#fff;border-radius:14px;padding:26px;box-shadow:0 6px 18px rgba(10,42,102,.1);min-height:420px}
+h2{color:var(--navy);margin-bottom:14px;border-bottom:2px solid var(--gold);display:inline-block;padding-bottom:2px}
+.panel{display:none}.panel.on{display:block}
+table{width:100%;border-collapse:collapse;font-size:.92rem;margin-top:8px}
+th,td{padding:10px 12px;border-bottom:1px solid #e6ebf5;text-align:right}
+th{background:#f0f4fc;color:var(--navy)}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.item{background:#f7f9fd;border-radius:10px;padding:10px 14px}
+.item small{color:var(--muted);display:block}
+.badge{padding:2px 10px;border-radius:20px;font-size:.8rem}
+.ok{background:#e0f4e6;color:#1d6b35}.wait{background:#fff3d6;color:#8a6410}.rej{background:#fde4e4;color:#a02020}
+.msg{font-size:.85rem;margin-top:10px;min-height:1.2em}
+.form label{display:block;font-size:.85rem;color:var(--muted);margin:10px 0 3px}
+.form input,.form select{width:100%;max-width:340px;padding:9px 12px;border:1px solid #ccd5e6;border-radius:8px;font:inherit}
+.note{font-size:.8rem;color:var(--muted);margin-top:14px}
+@media(max-width:800px){.layout{grid-template-columns:1fr}.grid{grid-template-columns:1fr}}
+@media print{header,aside,.btn,.note{display:none}.layout{display:block}main{box-shadow:none}}
+</style>
+</head>
+<body>
+<header>
+  <div><b>کانون بازنشستگان دانشگاه صنعتی شریف</b> — پروفایل عضو</div>
+  <div><a href="admin.html" id="adminLink" class="btn out" style="display:none">پنل مدیریت</a> <a href="index.html" class="btn out">صفحه اصلی</a> <button class="btn" onclick="logout()">خروج</button></div>
+</header>
+
+<div class="layout">
+  <aside>
+    <div class="who"><div class="av" id="av"></div><b id="nm"></b><br><small id="mn"></small></div>
+    <button class="tab on" data-t="info">👤 اطلاعات من</button>
+    <button class="tab" data-t="pay">🧾 فیش حقوق</button>
+    <button class="tab" data-t="order">📄 حکم حقوق</button>
+    <button class="tab" data-t="ded">➖ کسر از حقوق</button>
+    <button class="tab" data-t="loan">🏦 تسهیلات و وام</button>
+    <button class="tab" data-t="ins">🛡️ بیمه</button>
+    <button class="tab" data-t="pwd">🔑 تغییر رمز</button>
+  </aside>
+
+  <main>
+    <section class="panel on" id="info"><h2>اطلاعات من</h2><div class="grid" id="infoGrid"></div></section>
+
+    <section class="panel" id="pay"><h2>فیش حقوق</h2>
+      <table><thead><tr><th>دوره</th><th>حقوق پایه</th><th>مزایا</th><th>کسورات</th><th>خالص دریافتی</th><th></th></tr></thead><tbody id="payBody"></tbody></table></section>
+
+    <section class="panel" id="order"><h2>حکم حقوق</h2>
+      <table><thead><tr><th>شماره حکم</th><th>تاریخ صدور</th><th>اجرا از</th><th>حقوق پایه</th><th></th></tr></thead><tbody id="orderBody"></tbody></table></section>
+
+    <section class="panel" id="ded"><h2>کسر از حقوق</h2>
+      <table><thead><tr><th>دوره</th><th>عنوان</th><th>مبلغ (ریال)</th></tr></thead><tbody id="dedBody"></tbody></table></section>
+
+    <section class="panel" id="loan"><h2>تسهیلات و وام</h2>
+      <div class="form"><label>نوع وام</label>
+        <select id="lt"></select><small id="ltHint" style="color:var(--muted)"></small>
+        <label>مبلغ درخواستی (ریال)</label><input id="la" inputmode="numeric" placeholder="مثلاً 50000000">
+        <label>تعداد اقساط</label><input id="li" inputmode="numeric" placeholder="مثلاً 12">
+        <br><br><button class="btn" id="bLoan" onclick="addLoan()">ثبت درخواست</button><div class="msg" id="loanMsg"></div></div>
+      <h3 style="margin-top:22px;color:var(--navy)">درخواست‌های من</h3>
+      <table><thead><tr><th>نوع</th><th>مبلغ</th><th>اقساط</th><th>وضعیت</th></tr></thead><tbody id="loanBody"></tbody></table></section>
+
+    <section class="panel" id="ins"><h2>بیمه</h2>
+      <table><thead><tr><th>طرح</th><th>شماره بیمه‌نامه</th><th>شروع</th><th>پایان</th></tr></thead><tbody id="insBody"></tbody></table></section>
+
+    <section class="panel" id="pwd"><h2>تغییر رمز عبور</h2>
+      <div class="form"><label>رمز فعلی</label><input type="password" id="cp0" autocomplete="current-password">
+        <label>رمز جدید (حداقل ۸ کاراکتر، شامل حرف و عدد)</label><input type="password" id="cp1" autocomplete="new-password">
+        <label>تکرار رمز جدید</label><input type="password" id="cp2" autocomplete="new-password">
+        <br><br><button class="btn" id="bPwd" onclick="changePwd()">ثبت</button><div class="msg" id="pwdMsg"></div></div></section>
+  </main>
+</div>
+
+<script>
+const MONTHS=['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
+const faD=s=>String(s??'').replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
+const fa=n=>Number(n).toLocaleString('fa-IR');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const period=(y,m)=>MONTHS[m-1]+' '+faD(y);
+const $=id=>document.getElementById(id);
+
+async function api(url,body){
+  const r=await fetch(url,{method:body?'POST':'GET',credentials:'same-origin',
+    headers:{'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});
+  if(r.status===401){location.href='index.html';throw new Error('unauth')}
+  let d={};try{d=await r.json()}catch(e){}
+  if(!r.ok)throw new Error(typeof d.detail==='string'?d.detail:'ورودی نامعتبر است.');
+  return d;
+}
+function setMsg(id,t,ok){const e=$(id);e.textContent=t;e.style.color=ok?'#1d6b35':'#a02020'}
+function table(id,rows,cols){
+  $(id).innerHTML=rows.length?rows.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')
+    :'<tr><td colspan="'+cols+'" style="color:var(--muted);text-align:center">موردی ثبت نشده است.</td></tr>';
+}
+const printBtn='<button class="btn" onclick="window.print()">چاپ</button>';
+const STATUS={0:['در انتظار بررسی','wait'],1:['تأیید‌شده','ok'],2:['ردشده','rej'],3:['پرداخت‌شده','ok']};
+
+async function loadAll(){
+  const m=await api('/api/me');
+  $('nm').textContent=m.first_name+' '+m.last_name;
+  $('mn').textContent='عضویت '+faD(m.membership_no);
+  $('av').textContent=m.first_name.charAt(0);
+  if(m.is_staff)$('adminLink').style.display='';
+  const info=[['شماره عضویت',faD(m.membership_no)],['نام و نام خانوادگی',m.first_name+' '+m.last_name],
+    ['نام پدر',m.father_name],['کد ملی',faD(m.national_code)],['موبایل',faD(m.mobile)],
+    ['واحد قبلی',m.department],['تاریخ بازنشستگی',faD(m.retirement_date)],['وضعیت عضویت',m.is_active?'فعال':'غیرفعال']];
+  $('infoGrid').innerHTML=info.map(i=>'<div class="item"><small>'+i[0]+'</small>'+esc(i[1]||'—')+'</div>').join('');
+  if(m.must_change_password){document.querySelector('[data-t=pwd]').click();setMsg('pwdMsg','لطفاً رمز موقت خود را تغییر دهید.',false)}
+
+  const [pay,ord,ded,ins,types]=await Promise.all([api('/api/me/payslips'),api('/api/me/salary-orders'),
+    api('/api/me/deductions'),api('/api/me/insurances'),api('/api/loan-types')]);
+  table('payBody',pay.map(p=>[period(p.year,p.month),fa(p.base_salary),fa(p.allowances),fa(p.total_deduct),'<b>'+fa(p.net_pay)+'</b>',printBtn]),6);
+  table('orderBody',ord.map(o=>[faD(esc(o.order_no)),faD(o.issue_date),faD(o.effective_from),fa(o.base_salary),printBtn]),5);
+  table('dedBody',ded.map(d=>[period(d.year,d.month),esc(d.title),fa(d.amount)]),3);
+  table('insBody',ins.map(i=>[esc(i.plan),esc(i.policy_no||'—'),faD(i.start_date),faD(i.end_date||'—')]),4);
+  window.LT=types;
+  $('lt').innerHTML=types.map(t=>'<option value="'+t.id+'">'+esc(t.title)+'</option>').join('');
+  showHint();$('lt').onchange=showHint;
+  await loadLoans();
+}
+function showHint(){
+  const t=(window.LT||[]).find(x=>x.id==$('lt').value);
+  $('ltHint').textContent=t?'سقف: '+fa(t.max_amount)+' ریال، حداکثر '+faD(t.max_installments)+' قسط':'';
+}
+async function loadLoans(){
+  const l=await api('/api/me/loans');
+  table('loanBody',l.map(x=>[esc(x.type),fa(x.amount),faD(x.installments),
+    '<span class="badge '+STATUS[x.status][1]+'">'+STATUS[x.status][0]+'</span>']),4);
+}
+async function addLoan(){
+  const a=+($('la').value.replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/\D/g,'')),
+        i=+($('li').value.replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/\D/g,''));
+  if(!a||!i)return setMsg('loanMsg','مبلغ و تعداد اقساط را وارد کنید.');
+  $('bLoan').disabled=true;
+  try{
+    await api('/api/me/loans',{loan_type_id:+$('lt').value,amount:a,installments:i});
+    $('la').value=$('li').value='';setMsg('loanMsg','درخواست ثبت شد.',true);await loadLoans();
+  }catch(e){setMsg('loanMsg',e.message)}
+  $('bLoan').disabled=false;
+}
+async function changePwd(){
+  if($('cp1').value!==$('cp2').value)return setMsg('pwdMsg','تکرار رمز جدید یکسان نیست.');
+  $('bPwd').disabled=true;
+  try{
+    await api('/api/me/change-password',{current_password:$('cp0').value,new_password:$('cp1').value});
+    $('cp0').value=$('cp1').value=$('cp2').value='';setMsg('pwdMsg','رمز با موفقیت تغییر کرد.',true);
+  }catch(e){setMsg('pwdMsg',e.message)}
+  $('bPwd').disabled=false;
+}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.tab,.panel').forEach(e=>e.classList.remove('on'));
+  b.classList.add('on');$(b.dataset.t).classList.add('on')});
+async function logout(){try{await api('/api/auth/logout',{})}catch(e){}location.href='index.html'}
+loadAll().catch(e=>{if(e.message!=='unauth')console.error(e)});
+</script>
+</body>
+</html>

@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>کانون بازنشستگان دانشگاه صنعتی شریف</title>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0a2a66;--navy2:#061a44;--gold:#c9a24a;--gold2:#e8cf8a;--bg:#f4f6fb;--ink:#1b2233;--muted:#64708a;--card:#fff}
+*{box-sizing:border-box;margin:0}
+body{font-family:Vazirmatn,Tahoma,sans-serif;background:var(--bg);color:var(--ink);line-height:1.9}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1200px;margin:auto;padding:0 20px}
+
+/* header */
+header{background:var(--navy2);color:#fff;position:sticky;top:0;z-index:20;border-bottom:2px solid var(--gold)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:64px;flex-wrap:wrap}
+.brand{font-weight:800;color:var(--gold2);font-size:1.05rem}
+nav{display:flex;gap:22px;font-size:.92rem}
+nav a:hover{color:var(--gold2)}
+.btn{display:inline-block;border:0;cursor:pointer;font:inherit;font-weight:600;padding:8px 20px;border-radius:8px;background:linear-gradient(135deg,var(--gold),var(--gold2));color:var(--navy2)}
+.btn:hover{filter:brightness(1.06)}
+.btn.ghost{background:transparent;border:1px solid var(--gold);color:var(--gold2)}
+
+/* hero */
+.hero{position:relative;background:linear-gradient(90deg,#1c6fc4,#0a2a66 60%,#061a44);overflow:hidden}
+.hero img{display:block;width:100%;height:auto}
+.hero .fallback{display:none;color:#fff;text-align:center;padding:70px 20px}
+.hero .fallback h1{font-size:2.2rem;color:var(--gold2)}
+.hero.nobanner img{display:none}
+.hero.nobanner .fallback{display:block}
+
+/* columns */
+.cols{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin:-36px auto 40px;position:relative}
+.col{background:var(--card);border-radius:14px;padding:22px 20px;box-shadow:0 8px 24px rgba(10,42,102,.12);border-top:4px solid var(--gold)}
+.col h2{font-size:1.05rem;color:var(--navy);margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.col h2 i{font-style:normal;font-size:1.3rem}
+.col ul{list-style:none;padding:0}
+.col li a{display:flex;justify-content:space-between;padding:9px 4px;border-bottom:1px dashed #dde3f0;font-size:.93rem}
+.col li a:hover{color:var(--navy);padding-right:10px;transition:.2s}
+.col li a::after{content:"‹";color:var(--gold)}
+
+/* profile promo */
+.promo{background:linear-gradient(120deg,var(--navy),var(--navy2));color:#fff;border-radius:14px;padding:26px 30px;margin-bottom:50px;display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
+.promo h3{color:var(--gold2)}
+.promo p{opacity:.85;font-size:.93rem}
+
+/* footer */
+footer{background:var(--navy2);color:#dbe3f5;border-top:3px solid var(--gold);padding:34px 0 18px}
+.fgrid{display:grid;grid-template-columns:2fr 1fr 1fr;gap:30px}
+footer h4{color:var(--gold2);margin-bottom:8px}
+footer p,footer a{font-size:.9rem}
+footer a:hover{color:var(--gold2)}
+.copy{text-align:center;font-size:.8rem;opacity:.6;margin-top:22px;border-top:1px solid rgba(255,255,255,.12);padding-top:12px}
+.num{direction:ltr;unicode-bidi:embed;display:inline-block}
+
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(6,26,68,.7);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+.modal.open{display:flex}
+.box{background:#fff;border-radius:16px;width:100%;max-width:400px;padding:28px;border-top:5px solid var(--gold);position:relative}
+.box h3{color:var(--navy);margin-bottom:4px}
+.box small{color:var(--muted)}
+.close{position:absolute;left:14px;top:10px;background:none;border:0;font-size:1.6rem;cursor:pointer;color:var(--muted)}
+label{display:block;font-size:.85rem;margin:14px 0 4px;color:var(--muted)}
+input{width:100%;padding:10px 12px;border:1px solid #ccd5e6;border-radius:8px;font:inherit}
+input:focus{outline:2px solid var(--gold);border-color:transparent}
+.box .btn{width:100%;margin-top:18px;padding:11px}
+.link{background:none;border:0;color:var(--navy);cursor:pointer;font:inherit;font-size:.85rem;margin-top:12px;text-decoration:underline}
+.msg{font-size:.82rem;margin-top:10px;color:#a07a1a;min-height:1.2em}
+.step{display:none}.step.on{display:block}
+
+@media(max-width:960px){.cols{grid-template-columns:repeat(2,1fr)}.fgrid{grid-template-columns:1fr}}
+@media(max-width:560px){.cols{grid-template-columns:1fr;margin-top:20px}nav{display:none}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <a href="#" class="brand">کانون بازنشستگان دانشگاه صنعتی شریف</a>
+    <nav>
+      <a href="#">صفحه اصلی</a><a href="#services">خدمات</a><a href="#loans">تسهیلات</a><a href="#events">رویدادها</a><a href="#insurance">بیمه</a><a href="#contact">تماس</a>
+    </nav>
+    <button class="btn" onclick="openModal('login')">ورود اعضا</button>
+  </div>
+</header>
+
+<!-- بنر: فایل تصویر را با نام banner.jpg کنار این فایل قرار دهید -->
+<section class="hero" id="hero">
+  <img src="banner.jpg" alt="کانون بازنشستگان دانشگاه صنعتی شریف" onerror="document.getElementById('hero').classList.add('nobanner')">
+  <div class="fallback">
+    <h1>کانون بازنشستگان دانشگاه صنعتی شریف</h1>
+    <p>پایه‌گذاران دیروز، حامیان امروز، برای فردای بهتر</p>
+  </div>
+</section>
+
+<main class="wrap">
+  <div class="cols">
+    <section class="col" id="services">
+      <h2><i>💻</i> خدمات الکترونیکی</h2>
+      <ul>
+        <li><a href="#" onclick="openModal('login')">فیش حقوق</a></li>
+        <li><a href="#" onclick="openModal('login')">حکم حقوق</a></li>
+        <li><a href="#" onclick="openModal('login')">کسر از حقوق</a></li>
+      </ul>
+    </section>
+    <section class="col" id="loans">
+      <h2><i>🏦</i> تسهیلات</h2>
+      <ul>
+        <li><a href="#">وام ضروری</a></li>
+        <li><a href="#">وام دانشجویی</a></li>
+        <li><a href="#">وام ازدواج</a></li>
+      </ul>
+    </section>
+    <section class="col" id="events">
+      <h2><i>📰</i> رویدادها</h2>
+      <ul>
+        <li><a href="#">اخبار</a></li>
+        <li><a href="#">اطلاعیه‌ها</a></li>
+        <li><a href="#">مقالات</a></li>
+        <li><a href="#">نشر کتاب</a></li>
+      </ul>
+      <div id="latest" style="margin-top:10px;font-size:.88rem"></div>
+    </section>
+    <section class="col" id="insurance">
+      <h2><i>🛡️</i> بیمه</h2>
+      <ul>
+        <li><a href="#">بیمه تکمیلی درمان</a></li>
+        <li><a href="#">بیمه عمر و حوادث</a></li>
+      </ul>
+    </section>
+  </div>
+
+  <div class="promo">
+    <div>
+      <h3>پروفایل شخصی اعضا</h3>
+      <p>با نام کاربری خود وارد شوید و به اطلاعات، اسناد و خدمات اختصاصی‌تان دسترسی داشته باشید.</p>
+    </div>
+    <button class="btn" onclick="openModal('login')">ورود به پروفایل</button>
+  </div>
+</main>
+
+<footer id="contact">
+  <div class="wrap">
+    <div class="fgrid">
+      <div>
+        <h4>آدرس</h4>
+        <p>تهران، خیابان آزادی، دانشگاه صنعتی شریف، کانون بازنشستگان دانشگاه صنعتی شریف</p>
+      </div>
+      <div>
+        <h4>تلفن</h4>
+        <p><span class="num">021-66164848</span></p>
+      </div>
+      <div>
+        <h4>ارتباط با ما</h4>
+        <p><a href="#">آدرس وب: ........</a></p>
+        <p><a href="#">واتساپ: ........</a></p>
+        <p><a href="#">تلگرام: ........</a></p>
+      </div>
+    </div>
+    <div class="copy">همراه، قدردان و پشتیبان بازنشستگان شریف — کانون بازنشستگان دانشگاه صنعتی شریف ۱۳۶۱</div>
+  </div>
+</footer>
+
+<!-- ورود و بازیابی رمز؛ احراز هویت واقعی در سرور (FastAPI) انجام می‌شود -->
+<div class="modal" id="modal" onclick="if(event.target===this)closeModal()">
+  <div class="box">
+    <button class="close" onclick="closeModal()" aria-label="بستن">×</button>
+
+    <div class="step on" id="s-login">
+      <h3>ورود اعضا</h3><small>به پروفایل شخصی خود وارد شوید</small>
+      <label>نام کاربری</label><input id="u" autocomplete="username">
+      <label>رمز عبور</label><input id="p" type="password" autocomplete="current-password">
+      <button class="btn" id="b-login" onclick="doLogin()">ورود</button>
+      <button class="link" onclick="go('s-forgot')">رمز عبور را فراموش کرده‌ام</button>
+      <div class="msg"></div>
+    </div>
+
+    <div class="step" id="s-forgot">
+      <h3>بازیابی رمز عبور</h3><small>مرحله ۱ از ۳ — شناسایی</small>
+      <label>نام کاربری یا کد ملی</label><input id="fu">
+      <button class="btn" id="b-forgot" onclick="sendForgot()">ارسال کد تأیید به موبایل</button>
+      <div class="msg" id="forgotMsg"></div>
+      <button class="link" onclick="go('s-login')">بازگشت به ورود</button>
+    </div>
+
+    <div class="step" id="s-code">
+      <h3>کد تأیید</h3><small>مرحله ۲ از ۳ — کد پیامک‌شده را وارد کنید</small>
+      <label>کد ۶ رقمی</label><input id="c" inputmode="numeric" maxlength="6" style="direction:ltr;text-align:center;letter-spacing:6px">
+      <button class="btn" id="b-code" onclick="checkCode()">تأیید</button>
+      <div class="msg" id="codeMsg"></div>
+    </div>
+
+    <div class="step" id="s-new">
+      <h3>رمز جدید</h3><small>مرحله ۳ از ۳ — تعیین رمز عبور تازه</small>
+      <label>رمز جدید (حداقل ۸ کاراکتر، شامل حرف و عدد)</label><input type="password" id="n1" autocomplete="new-password">
+      <label>تکرار رمز جدید</label><input type="password" id="n2" autocomplete="new-password">
+      <button class="btn" id="b-new" onclick="setNew()">ثبت رمز جدید</button>
+      <div class="msg"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const modal=document.getElementById('modal');
+let loggedIn=false, ident='', resetToken='';
+
+async function api(url,body){
+  const r=await fetch(url,{method:body?'POST':'GET',credentials:'same-origin',
+    headers:{'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});
+  let d={};try{d=await r.json()}catch(e){}
+  if(!r.ok){
+    const m=typeof d.detail==='string'?d.detail:'ورودی نامعتبر است.';
+    const err=new Error(m);err.status=r.status;throw err;
+  }
+  return d;
+}
+function msg(id,t,ok){const e=document.getElementById(id);e.textContent=t;e.style.color=ok?'#1d6b35':'#a07a1a'}
+function lastMsg(step,t,ok){const m=document.querySelectorAll('#'+step+' .msg');const e=m[m.length-1];e.textContent=t;e.style.color=ok?'#1d6b35':'#a07a1a'}
+function busy(id,on){const b=document.getElementById(id);if(b)b.disabled=on}
+function go(id){document.querySelectorAll('.step').forEach(s=>s.classList.remove('on'));document.getElementById(id).classList.add('on')}
+function openModal(){if(loggedIn){location.href='profile.html';return}go('s-login');modal.classList.add('open')}
+function closeModal(){modal.classList.remove('open')}
+
+async function doLogin(){
+  busy('b-login',true);
+  try{
+    await api('/api/auth/login',{username:document.getElementById('u').value,password:document.getElementById('p').value});
+    location.href='profile.html';
+  }catch(e){lastMsg('s-login',e.message)}
+  busy('b-login',false);
+}
+async function sendForgot(){
+  ident=document.getElementById('fu').value.trim();
+  if(!ident)return msg('forgotMsg','نام کاربری یا کد ملی را وارد کنید.');
+  busy('b-forgot',true);
+  try{
+    const d=await api('/api/auth/forgot',{identifier:ident});
+    go('s-code');
+    msg('codeMsg',d.message+(d.demo_code?' (نسخه آزمایشی — کد: '+d.demo_code+')':''),true);
+  }catch(e){msg('forgotMsg',e.message)}
+  busy('b-forgot',false);
+}
+async function checkCode(){
+  busy('b-code',true);
+  try{
+    const d=await api('/api/auth/verify-code',{identifier:ident,code:document.getElementById('c').value});
+    resetToken=d.reset_token;go('s-new');
+  }catch(e){msg('codeMsg',e.message)}
+  busy('b-code',false);
+}
+async function setNew(){
+  const a=document.getElementById('n1').value,b=document.getElementById('n2').value;
+  if(a!==b)return lastMsg('s-new','تکرار رمز با رمز جدید یکسان نیست.');
+  busy('b-new',true);
+  try{
+    await api('/api/auth/reset-password',{reset_token:resetToken,new_password:a});
+    resetToken='';go('s-login');lastMsg('s-login','رمز با موفقیت تغییر کرد. اکنون وارد شوید.',true);
+  }catch(e){lastMsg('s-new',e.message)}
+  busy('b-new',false);
+}
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape')closeModal();
+  if(e.key==='Enter'&&modal.classList.contains('open')){
+    const on=document.querySelector('.step.on');
+    const b=on&&on.querySelector('.btn');if(b)b.click();
+  }
+});
+// اگر عضو قبلاً وارد شده باشد، دکمه‌ها به پروفایل می‌روند
+fetch('/api/me',{credentials:'same-origin'}).then(r=>{
+  if(!r.ok)return;loggedIn=true;
+  document.querySelectorAll('header .btn, .promo .btn').forEach(b=>b.textContent='پروفایل من');
+}).catch(()=>{});
+
+fetch('/api/posts').then(r=>r.ok?r.json():[]).then(l=>{
+  const e=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  if(l&&l.length)document.getElementById('latest').innerHTML='<b>آخرین مطالب</b><ul>'+l.slice(0,4).map(p=>'<li>'+e(p.title)+' <small style="color:#64708a">'+e(String(p.published_at||'').replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]))+'</small></li>').join('')+'</ul>';
+}).catch(()=>{});
+</script>
+</body>
+</html>
