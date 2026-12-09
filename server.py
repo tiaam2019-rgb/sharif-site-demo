@@ -37,6 +37,8 @@ SQLITE_PATH = Path(os.getenv("SQLITE_PATH", str(BASE / "data.db"))).resolve()
 PUBLIC_DEMO = os.getenv("PUBLIC_DEMO", "false").lower() == "true"
 DEMO_USERNAME = os.getenv("DEMO_USERNAME", "demo").strip() or "demo"
 DEMO_PASSWORD = os.getenv("DEMO_PASSWORD", "Demo@1234")
+DEMO_ADMIN_USERNAME = os.getenv("DEMO_ADMIN_USERNAME", "admin").strip() or "admin"
+DEMO_ADMIN_PASSWORD = os.getenv("DEMO_ADMIN_PASSWORD", "Admin@1234")
 
 SESSION_MINUTES = int(os.getenv("SESSION_MINUTES", "60"))
 COOKIE_SECURE = os.getenv("COOKIE_SECURE", "false").lower() == "true"
@@ -558,14 +560,19 @@ def seed_demo(db):
     if not one(db, "SELECT 1 AS x FROM Accounts WHERE UserName=?", DEMO_USERNAME):
         run(db, "INSERT INTO Accounts(MemberId,UserName,PasswordHash,PasswordAlgo,MustChangePwd) VALUES(?,?,?,?,0)",
             mid, DEMO_USERNAME, Bin(hash_pw(DEMO_PASSWORD)), "pbkdf2")
-    # در نسخه عمومی نمایشی، حساب مدیر با رمز ثابت ساخته نمی‌شود.
-    if not PUBLIC_DEMO and not one(db, "SELECT 1 AS x FROM Accounts WHERE UserName=?", "admin"):
-        if not one(db, "SELECT 1 AS x FROM Members WHERE MembershipNo=?", "0"):
-            run(db, "INSERT INTO Members(MembershipNo,NationalCode,FirstName,LastName,Mobile) VALUES(?,?,?,?,?)",
-                "0", "0000000000", "مدیر", "سیستم", "09000000000")
-        aid = one(db, "SELECT MemberId FROM Members WHERE MembershipNo=?", "0")["MemberId"]
+    # حساب مدیر آزمایشی؛ فقط داده‌های ساختگی و مخصوص نسخه عمومی دمو.
+    admin_member = one(db, "SELECT * FROM Members WHERE MembershipNo=?", "0")
+    if not admin_member:
+        run(db, "INSERT INTO Members(MembershipNo,NationalCode,FirstName,LastName,Mobile) VALUES(?,?,?,?,?)",
+            "0", "0000000000", "مدیر", "آزمایشی", "09000000000")
+        admin_member = one(db, "SELECT * FROM Members WHERE MembershipNo=?", "0")
+    admin_account = one(db, "SELECT * FROM Accounts WHERE UserName=?", DEMO_ADMIN_USERNAME)
+    if not admin_account:
         run(db, "INSERT INTO Accounts(MemberId,UserName,PasswordHash,PasswordAlgo,RoleId,MustChangePwd) VALUES(?,?,?,?,3,0)",
-            aid, "admin", Bin(hash_pw("Admin@1234")), "pbkdf2")
+            admin_member["MemberId"], DEMO_ADMIN_USERNAME, Bin(hash_pw(DEMO_ADMIN_PASSWORD)), "pbkdf2")
+    else:
+        # اگر حساب مدیر از اجرای قبلی وجود دارد، نقش مدیریتی آن حفظ/تضمین شود.
+        run(db, "UPDATE Accounts SET RoleId=3 WHERE UserName=?", DEMO_ADMIN_USERNAME)
     if one(db, "SELECT COUNT(*) AS c FROM Payslips WHERE MemberId=?", mid)["c"] == 0:
         for y, mo, base, ded in [(1405, 8, 180_000_000, 12_000_000), (1405, 7, 180_000_000, 12_000_000),
                                  (1405, 6, 180_000_000, 15_000_000), (1405, 5, 170_000_000, 12_000_000)]:
