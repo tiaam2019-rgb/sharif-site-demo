@@ -1,0 +1,8 @@
+__pycache__/
+*.py[cod]
+.env
+secret.key
+connection.txt
+data.db
+*.db
+bridge-error.log
